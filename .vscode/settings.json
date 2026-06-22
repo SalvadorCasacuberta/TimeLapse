@@ -1,0 +1,17 @@
+{
+    // Sin entorno virtual: VS Code usará tu intérprete de Python del sistema.
+    // Si tienes varias versiones instaladas, elígela con
+    // "Python: Select Interpreter" (Ctrl+Shift+P).
+    "python.analysis.typeCheckingMode": "basic",
+
+    "editor.formatOnSave": false,
+    "files.encoding": "utf8",
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+
+    // Excluye carpetas pesadas del explorador y de la búsqueda
+    "files.watcherExclude": {
+        "**/output/**": true,
+        "**/footage/**": true
+    }
+}

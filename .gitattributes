@@ -1,0 +1,18 @@
+# Normaliza finales de línea (útil trabajando en Windows con repos compartidos)
+* text=auto eol=lf
+
+# Scripts que deben mantener su final de línea nativo
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.sh  text eol=lf
+
+# Binarios: que Git no toque su contenido
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.tif binary
+*.tiff binary
+*.mp4 binary
+*.mov binary
+*.cr2 binary
+*.CR2 binary

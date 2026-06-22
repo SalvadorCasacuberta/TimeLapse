@@ -1,0 +1,15 @@
+{
+    // Configuración de ejecución/depuración para VS Code.
+    // F5 lanza la aplicación con el intérprete del entorno virtual.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Deflicker Time-lapse",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/deflicker_timelapse.py",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ]
+}

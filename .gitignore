@@ -1,0 +1,40 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# --- Entornos virtuales ---
+.venv/
+venv/
+env/
+
+# --- VS Code ---
+# Se versionan launch.json / settings.json / extensions.json (config del proyecto).
+# Sólo se ignora lo personal o efímero:
+.vscode/*.log
+.vscode/.ropeproject/
+
+# --- Sistema ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Material de time-lapse (evita subir GB de fotos/vídeo por error) ---
+# Descomenta o ajusta según tu flujo:
+/footage/
+/output/
+*.mp4
+*.mov
+*.CR2
+*.cr2
+*.NEF
+*.nef
+*.ARW
+*.arw
+*.dng
+*.DNG
+# Si quieres versionar una secuencia de PRUEBA pequeña, ponla en samples/
+# y quita esa carpeta de la lista de arriba.
