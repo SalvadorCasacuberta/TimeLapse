@@ -597,21 +597,56 @@ def run_gui():
                 self, "Listo", f"Set corregido en:\n{out_dir}")
 
         def do_video(self):
+            import shutil
+            import glob as _glob
             ext = "png" if self.cmb_bits.currentIndex() == 0 else "tif"
             pattern = os.path.join(self.out_dir, f"frame_%05d.{ext}")
             out_mp4 = os.path.join(self.out_dir, "timelapse.mp4")
-            cmd = ["ffmpeg", "-y", "-framerate", str(self.sp_fps.value()),
+
+            # Busca ffmpeg: primero en el PATH, luego en rutas típicas de
+            # winget / Chocolatey / instalación manual (por si el proceso de
+            # Python heredó un PATH antiguo y no lo ve).
+            ffmpeg = shutil.which("ffmpeg")
+            if ffmpeg is None:
+                cand = _glob.glob(os.path.expandvars(
+                    r"%LOCALAPPDATA%\Microsoft\WinGet\Packages"
+                    r"\Gyan.FFmpeg*\**\ffmpeg.exe"), recursive=True)
+                cand += [r"C:\ffmpeg\bin\ffmpeg.exe",
+                         r"C:\ProgramData\chocolatey\bin\ffmpeg.exe"]
+                ffmpeg = next((c for c in cand if os.path.exists(c)), None)
+
+            cmd = [ffmpeg or "ffmpeg", "-y", "-framerate", str(self.sp_fps.value()),
                    "-i", pattern, "-c:v", "libx264", "-pix_fmt", "yuv420p",
                    "-crf", "18", out_mp4]
-            try:
-                subprocess.run(cmd, check=True)
-                QtWidgets.QMessageBox.information(self, "Vídeo", f"Generado:\n{out_mp4}")
-            except FileNotFoundError:
-                QtWidgets.QMessageBox.warning(
-                    self, "ffmpeg no encontrado",
-                    "Instala ffmpeg o ejecuta manualmente:\n\n" + " ".join(cmd))
-            except subprocess.CalledProcessError as e:
-                QtWidgets.QMessageBox.critical(self, "Error ffmpeg", str(e))
+
+            if ffmpeg:
+                try:
+                    subprocess.run(cmd, check=True)
+                    QtWidgets.QMessageBox.information(
+                        self, "Vídeo", f"Generado:\n{out_mp4}")
+                except subprocess.CalledProcessError as e:
+                    QtWidgets.QMessageBox.critical(self, "Error ffmpeg", str(e))
+                return
+
+            # No se encontró ffmpeg: deja un .bat listo (doble clic) y copia
+            # el comando al portapapeles para no tener que escribirlo a mano.
+            bat = os.path.join(self.out_dir, "montar_video.bat")
+            quoted = " ".join(f'"{c}"' if " " in c else c for c in cmd)
+            with open(bat, "w", encoding="utf-8") as fh:
+                fh.write("@echo off\r\n")
+                fh.write('cd /d "%~dp0"\r\n')
+                fh.write(quoted + "\r\n")
+                fh.write("pause\r\n")
+            QtWidgets.QApplication.clipboard().setText(" ".join(cmd))
+            box = QtWidgets.QMessageBox(self)
+            box.setWindowTitle("ffmpeg no encontrado")
+            box.setText(
+                "No se encontró ffmpeg en este proceso.\n\n"
+                "He dejado 'montar_video.bat' en la carpeta de salida: "
+                "haz doble clic para crear el vídeo.\n\n"
+                "El comando también está copiado en el portapapeles.")
+            box.setDetailedText(" ".join(cmd))
+            box.exec()
 
         def _set_progress(self, i, n):
             self.progress.setMaximum(n); self.progress.setValue(i)
